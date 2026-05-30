@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة العمر</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #5B6CF9;
+      --primary-light: #7C8BFB;
+      --primary-dark: #3D4FE8;
+      --secondary: #8B5CF6;
+      --secondary-light: #A78BFA;
+      --accent: #06B6D4;
+      --bg: #F0F2FF;
+      --bg-card: #FFFFFF;
+      --text-main: #1E1B4B;
+      --text-muted: #6B7280;
+      --text-light: #9CA3AF;
+      --border: #E5E7EB;
+      --error: #EF4444;
+      --success: #10B981;
+      --shadow-sm: 0 1px 3px rgba(91,108,249,0.08), 0 1px 2px rgba(91,108,249,0.06);
+      --shadow-md: 0 4px 20px rgba(91,108,249,0.12), 0 2px 8px rgba(91,108,249,0.08);
+      --shadow-lg: 0 20px 60px rgba(91,108,249,0.18), 0 8px 24px rgba(91,108,249,0.12);
+      --radius: 20px;
+      --radius-sm: 12px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 24px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #7C8BFB, #8B5CF6);
+      top: -150px;
+      right: -150px;
+      animation: blobMove1 12s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #06B6D4, #5B6CF9);
+      bottom: -100px;
+      left: -100px;
+      animation: blobMove2 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes blobMove1 {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(40px, 60px) scale(1.1); }
+    }
+    @keyframes blobMove2 {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(-40px, -50px) scale(1.08); }
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 16px 0 8px;
+    }
+
+    .header-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      font-size: 32px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 32px rgba(91,108,249,0.4);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 8px 32px rgba(91,108,249,0.4); }
+      50%       { transform: scale(1.05); box-shadow: 0 12px 40px rgba(91,108,249,0.55); }
+    }
+
+    .header h1 {
+      font-size: clamp(26px, 5vw, 36px);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .header h1 span {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header p {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 400;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 36px 32px;
+      border: 1px solid rgba(91,108,249,0.08);
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-label .icon {
+      font-size: 18px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .date-input {
+      width: 100%;
+      padding: 14px 18px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-main);
+      background: #F8F9FF;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .date-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(91,108,249,0.12);
+      background: #fff;
+    }
+
+    .date-input::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.6;
+      filter: invert(30%) sepia(100%) saturate(500%) hue-rotate(210deg);
+      transition: opacity 0.2s;
+    }
+    .date-input::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+
+    .message {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .message.error {
+      background: #FEF2F2;
+      color: var(--error);
+      border: 1px solid #FECACA;
+    }
+
+    .message.warning {
+      background: #FFFBEB;
+      color: #D97706;
+      border: 1px solid #FDE68A;
+    }
+
+    .btn-calculate {
+      width: 100%;
+      padding: 16px 24px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 24px rgba(91,108,249,0.45);
+      letter-spacing: 0.02em;
+    }
+
+    .btn-calculate::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .btn-calculate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(91,108,249,0.55);
+    }
+    .btn-calculate:hover::before { opacity: 1; }
+
+    .btn-calculate:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 16px rgba(91,108,249,0.35);
+    }
+
+    .btn-calculate span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255,255,255,0.35);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeSlideUp 0.5s ease forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .age-main-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(91,108,249,0.4);
+    }
+
+    .age-main-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 70% 30%, rgba(255,255,255,0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .age-main-card .label {
+      font-size: 15px;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-bottom: 16px;
+      letter-spacing: 0.03em;
+    }
+
+    .age-units {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .age-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 14px;
+      padding: 16px 20px;
+      min-width: 80px;
+      backdrop-filter: blur(4px);
+      animation: unitPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      opacity: 0;
+    }
+
+    .age-unit:nth-child(1) { animation-delay: 0.1s; }
+    .age-unit:nth-child(2) { animation-delay: 0.2s; }
+    .age-unit:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes unitPop {
+      from { opacity: 0; transform: scale(0.6) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .age-unit .value {
+      font-size: clamp(28px, 7vw, 44px);
+      font-weight: 900;
+      line-height: 1;
+      color: #fff;
+    }
+
+    .age-unit .name {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.8;
+      white-space: nowrap;
+    }
+
+    .age-separator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 300;
+      opacity: 0.5;
+      padding-bottom: 4px;
+      align-self: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 400px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 18px 14px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      animation: fadeSlideUp 0.5s ease forwards;
+      opacity: 0;
+    }
+
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-light);
+    }
+
+    .stat-card .icon {
+      font-size: 26px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .stat-card .stat-value {
+      font-size: clamp(16px, 3.5vw, 22px);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+      word-break: break-all;
+    }
+
+    .stat-card .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .birthday-card {
+      background: linear-gradient(135deg, #F0FFF4, #ECFDF5);
+      border: 1.5px solid #A7F3D0;
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      animation: fadeSlideUp 0.5s ease 0.4s forwards;
+      opacity: 0;
+    }
+
+    @media (max-width: 480px) {
+      .birthday-card { flex-direction: column; text-align: center; gap: 12px; }
+    }
+
+    .birthday-icon-wrap {
+      flex-shrink: 0;
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 6px 20px rgba(16,185,129,0.35);
+    }
+
+    .birthday-info .title {
+      font-size: 14px;
+      color: #065F46;
+      font-weight: 600;
+      margin-bottom: 6px;
+      opacity: 0.85;
+    }
+
+    .birthday-info .countdown {
+      font-size: clamp(16px, 4vw, 22px);
+      font-weight: 800;
+      color: #065F46;
+      line-height: 1.3;
+    }
+
+    .birthday-info .today-msg {
+      font-size: 18px;
+      font-weight: 800;
+      color: #065F46;
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 12px 24px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      animation: fadeSlideUp 0.5s ease 0.5s forwards;
+      opacity: 0;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(91,108,249,0.04);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-light);
+      padding-top: 8px;
+    }
+
+    .wow-section {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      animation: fadeSlideUp 0.5s ease 0.45s forwards;
+      opacity: 0;
+    }
+
+    .wow-header {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wow-header-icon {
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .wow-header-text h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .wow-header-text p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.65);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .wow-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    @media (max-width: 420px) {
+      .wow-grid { grid-template-columns: 1fr; }
+    }
+
+    .wow-item {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: background 0.2s ease;
+    }
+
+    .wow-item:nth-child(odd) {
+      border-left: none;
+    }
+
+    @media (max-width: 420px) {
+      .wow-item { border-left: none !important; }
+      .wow-item:last-child { border-bottom: none; }
+    }
+
+    .wow-item:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+
+    @media (max-width: 420px) {
+      .wow-item:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
+    }
+
+    .wow-item:hover {
+      background: #F8F9FF;
+    }
+
+    .wow-item-icon {
+      font-size: 28px;
+      flex-shrink: 0;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .wow-item-value {
+      font-size: clamp(15px, 3.5vw, 19px);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+      word-break: break-all;
+    }
+
+    .wow-item-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .share-section {
+      padding: 20px 24px;
+      border-top: 1.5px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      background: #FAFBFF;
+    }
+
+    .share-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .share-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-share {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 20px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-share:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-share:active {
+      transform: translateY(0);
+      opacity: 0.85;
+    }
+
+    .btn-share.copy {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(91,108,249,0.4);
+    }
+
+    .btn-share.copy:hover {
+      box-shadow: 0 8px 24px rgba(91,108,249,0.5);
+    }
+
+    .btn-share.whatsapp {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(37,211,102,0.35);
+    }
+
+    .btn-share.whatsapp:hover {
+      box-shadow: 0 8px 24px rgba(37,211,102,0.5);
+    }
+
+    .copy-toast {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--success);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      min-height: 20px;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden { display: none !important; }
+
+    .count-up {
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <header class="header">
+      <div class="header-icon">🎂</div>
+      <h1>حاسبة العمر</h1>
+      <p>اكتشف عمرك بالتفصيل الكامل — من السنوات حتى الدقائق</p>
+    </header>
+
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label" for="birthdate">
+          <span class="icon">📅</span>
+          تاريخ ميلادك
+        </label>
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="birthdate"
+            class="date-input"
+            placeholder="M/D/Y"
+            aria-label="تاريخ الميلاد"
+            inputmode="numeric"
+            autocomplete="off"
+            pattern="\d{1,2}/\d{1,2}/\d{4}"
+          />
+        </div>
+        <small style="color: var(--text-muted); font-size: 13px; margin-top: 4px; display: block;">
+          أدخل التاريخ بصيغة M/D/Y إذا لم يعمل اختيار التاريخ التلقائي.
+        </small>
+        <div id="error-msg" class="message error" role="alert" aria-live="polite"></div>
+      </div>
+
+      <button class="btn-calculate" id="calcBtn" onclick="calculate(event)">
+        <span>✨ احسب عمري</span>
+      </button>
+    </div>
+
+    <div id="results" class="hidden"></div>
+
+    <footer class="footer">صنع بواسطه Abod — جميع الحسابات تعتمد على تاريخ ووقت جهازك</footer>
+
+  </div>
+
+  <script>
+    function formatNumber(n) {
+      return n.toLocaleString('ar-EG');
+    }
+
+    function calcAge(birth, now) {
+      let years  = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth()    - birth.getMonth();
+      let days   = now.getDate()     - birth.getDate();
+
+      if (days < 0) {
+        months--;
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      return { years, months, days };
+    }
+
+    function totalDays(birth, now) {
+      const msPerDay = 1000 * 60 * 60 * 24;
+      return Math.floor((now - birth) / msPerDay);
+    }
+
+    function nextBirthday(birth, now) {
+      const thisYear = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
+      let next;
+      if (thisYear > now) {
+        next = thisYear;
+      } else if (
+        thisYear.getFullYear() === now.getFullYear() &&
+        thisYear.getMonth()    === now.getMonth()    &&
+        thisYear.getDate()     === now.getDate()
+      ) {
+        return { today: true };
+      } else {
+        next = new Date(now.getFullYear() + 1, birth.getMonth(), birth.getDate());
+      }
+
+      let months = next.getMonth() - now.getMonth() +
+                   (next.getFullYear() - now.getFullYear()) * 12;
+      let days = next.getDate() - now.getDate();
+      if (days < 0) {
+        months--;
+        const prevMonth = new Date(next.getFullYear(), next.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+      return { today: false, months, days };
+    }
+
+    function animateCount(el, target) {
+      const duration  = 900;
+      const start     = performance.now();
+      const startVal  = 0;
+      function step(ts) {
+        const progress = Math.min((ts - start) / duration, 1);
+        const ease     = 1 - Math.pow(1 - progress, 3);
+        const current  = Math.floor(startVal + (target - startVal) * ease);
+        el.textContent = formatNumber(current);
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = formatNumber(target);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function addRipple(btn, e) {
+      const rect  = btn.getBoundingClientRect();
+      const size  = Math.max(rect.width, rect.height);
+      const x     = e.clientX - rect.left  - size / 2;
+      const y     = e.clientY - rect.top   - size / 2;
+      const ripple = document.createElement('span');
+      ripple.classList.add('ripple');
+      ripple.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px`;
+      btn.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      el.className = 'message error show';
+    }
+    function clearError() {
+      const el = document.getElementById('error-msg');
+      el.classList.remove('show');
+    }
+
+    function calculate(e) {
+      addRipple(document.getElementById('calcBtn'), e);
+
+      const birthDateValue = document.getElementById('birthdate').value;
+      const resultsEl      = document.getElementById('results');
+
+      if (!birthDateValue) {
+        showError('⚠️ الرجاء اختيار تاريخ ميلادك أولاً');
+        resultsEl.classList.add('hidden');
+        resultsEl.innerHTML = '';
+        return;
+      }
+
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+
+      let birth;
+      const mdyMatch = birthDateValue.match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/);
+      if (mdyMatch) {
+        const month = parseInt(mdyMatch[1], 10);
+        const day   = parseInt(mdyMatch[2], 10);
+        const year  = parseInt(mdyMatch[3], 10);
+        birth = new Date(year, month - 1, day);
+        if (birth.getFullYear() !== year || birth.getMonth() !== month - 1 || birth.getDate() !== day) {
+          birth = null;
+        }
+      } else {
+        birth = new Date(birthDateValue);
+      }
+
+      if (!birth || isNaN(birth)) {
+        showError('⚠️ تنسيق تاريخ الميلاد غير صحيح. استخدم M/D/Y أو اختر تاريخاً صحيحاً.');
+        resultsEl.classList.add('hidden');
+        resultsEl.innerHTML = '';
+        return;
+      }
+
+      if (birth > now) {
+        showError('😄 عذرًا، لا يمكن حساب عمر شخص لم يولد بعد!');
+        resultsEl.classList.add('hidden');
+        resultsEl.innerHTML = '';
+        return;
+      }
+
+      clearError();
+
+      const age   = calcAge(birth, now);
+      const days  = totalDays(birth, now);
+      const hours = days * 24;
+      const mins  = hours * 60;
+      const bd    = nextBirthday(birth, now);
+
+      let bdHTML;
+      if (bd.today) {
+        bdHTML = `<div class="birthday-info">
+          <div class="title">🎊 اليوم هو عيد ميلادك!</div>
+          <div class="today-msg">كل عام وأنت بخير 🎉🎂🎁</div>
+        </div>`;
+      } else {
+        const monthsLabel = bd.months === 0 ? '' :
+          `<strong>${formatNumber(bd.months)}</strong> ${bd.months === 1 ? 'شهر' : 'أشهر'}`;
+        const daysLabel   = bd.days === 0 ? '' :
+          `<strong>${formatNumber(bd.days)}</strong> ${bd.days === 1 ? 'يوم' : 'أيام'}`;
+        const separator   = (bd.months > 0 && bd.days > 0) ? ' و ' : '';
+        const total       = monthsLabel + separator + daysLabel;
+
+        bdHTML = `<div class="birthday-info">
+          <div class="title">الوقت المتبقي على عيد ميلادك القادم</div>
+          <div class="countdown">${total || 'غداً!'}</div>
+        </div>`;
+      }
+
+      resultsEl.innerHTML = `
+        <div class="results">
+
+          <div class="age-main-card">
+            <div class="label">🕐 عمرك الآن</div>
+            <div class="age-units">
+              <div class="age-unit">
+                <span class="value" data-count="${age.years}">0</span>
+                <span class="name">سنة</span>
+              </div>
+              <div class="age-separator">·</div>
+              <div class="age-unit">
+                <span class="value" data-count="${age.months}">0</span>
+                <span class="name">شهر</span>
+              </div>
+              <div class="age-separator">·</div>
+              <div class="age-unit">
+                <span class="value" data-count="${age.days}">0</span>
+                <span class="name">يوم</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="icon">📆</span>
+              <div class="stat-value" data-count="${days}">0</div>
+              <div class="stat-label">إجمالي الأيام</div>
+            </div>
+            <div class="stat-card">
+              <span class="icon">⏰</span>
+              <div class="stat-value" data-count="${hours}">0</div>
+              <div class="stat-label">إجمالي الساعات</div>
+            </div>
+            <div class="stat-card">
+              <span class="icon">⏱️</span>
+              <div class="stat-value" data-count="${mins}">0</div>
+              <div class="stat-label">إجمالي الدقائق</div>
+            </div>
+          </div>
+
+          <div class="birthday-card">
+            <div class="birthday-icon-wrap">🎂</div>
+            ${bdHTML}
+          </div>
+
+          <div class="wow-section">
+            <div class="wow-header">
+              <div class="wow-header-icon">🤩</div>
+              <div class="wow-header-text">
+                <h3>أبهر أصدقائك!</h3>
+                <p>حقائق مذهلة عن حياتك حتى الآن</p>
+              </div>
+            </div>
+            <div class="wow-grid">
+              <div class="wow-item">
+                <div class="wow-item-icon">❤️</div>
+                <div class="wow-item-body">
+                  <div class="wow-item-value">${formatNumber(Math.round(days * 24 * 60 * 70))}</div>
+                  <div class="wow-item-label">ضربة قلب تقريبًا منذ ولادتك</div>
+                </div>
+              </div>
+              <div class="wow-item">
+                <div class="wow-item-icon">🫁</div>
+                <div class="wow-item-body">
+                  <div class="wow-item-value">${formatNumber(Math.round(days * 24 * 60 * 16))}</div>
+                  <div class="wow-item-label">مرة تنفّستَ فيها تقريبًا</div>
+                </div>
+              </div>
+              <div class="wow-item">
+                <div class="wow-item-icon">🍽️</div>
+                <div class="wow-item-body">
+                  <div class="wow-item-value">${formatNumber(days * 3)}</div>
+                  <div class="wow-item-label">وجبة أكلتها تقريبًا</div>
+                </div>
+              </div>
+              <div class="wow-item">
+                <div class="wow-item-icon">😴</div>
+                <div class="wow-item-body">
+                  <div class="wow-item-value">${formatNumber(Math.round(days * 8))}</div>
+                  <div class="wow-item-label">ساعة نمتها تقريبًا</div>
+                </div>
+              </div>
+              <div class="wow-item">
+                <div class="wow-item-icon">👣</div>
+                <div class="wow-item-body">
+                  <div class="wow-item-value">${formatNumber(Math.round(days * 8000))}</div>
+                  <div class="wow-item-label">خطوة مشيتها تقريبًا</div>
+                </div>
+              </div>
+              <div class="wow-item">
+                <div class="wow-item-icon">📚</div>
+                <div class="wow-item-body">
+                  <div class="wow-item-value">${formatNumber(Math.round(days / 7))}</div>
+                  <div class="wow-item-label">كتابًا كان بإمكانك قراءته</div>
+                </div>
+              </div>
+              <div class="wow-item">
+                <div class="wow-item-icon">🌍</div>
+                <div class="wow-item-body">
+                  <div class="wow-item-value">${(days * 8000 * 0.762 / 40075000).toFixed(2)}</div>
+                  <div class="wow-item-label">دورة حول الأرض بخطواتك</div>
+                </div>
+              </div>
+              <div class="wow-item">
+                <div class="wow-item-icon">🌙</div>
+                <div class="wow-item-body">
+                  <div class="wow-item-value">${formatNumber(Math.round(days / 29.5))}</div>
+                  <div class="wow-item-label">دورة قمرية عشتها</div>
+                </div>
+              </div>
+            </div>
+            <div class="share-section">
+              <div class="share-label">📤 شارك نتيجتك مع أصدقائك</div>
+              <div class="share-buttons">
+                <button class="btn-share copy" onclick="copyResult(${age.years}, ${age.months}, ${age.days}, ${days})">
+                  <span>📋</span> نسخ النتيجة
+                </button>
+                <button class="btn-share whatsapp" onclick="shareWhatsApp(${age.years}, ${age.months}, ${age.days}, ${days})">
+                  <span>💬</span> واتساب
+                </button>
+              </div>
+              <div class="copy-toast" id="copy-toast">✅ تم النسخ بنجاح!</div>
+            </div>
+          </div>
+
+          <button class="btn-reset" onclick="resetForm()">↩ حساب عمر آخر</button>
+
+        </div>
+      `;
+
+      resultsEl.classList.remove('hidden');
+
+      requestAnimationFrame(() => {
+        resultsEl.querySelectorAll('[data-count]').forEach(el => {
+          animateCount(el, parseInt(el.dataset.count, 10));
+        });
+      });
+
+      setTimeout(() => {
+        resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+
+    function buildShareText(years, months, days, totalDaysVal) {
+      return `🎂 نتيجة حاسبة العمر:\n\n` +
+             `عمري الآن: ${formatNumber(years)} سنة، و ${formatNumber(months)} أشهر، و ${formatNumber(days)} يومًا\n` +
+             `📆 إجمالي الأيام: ${formatNumber(totalDaysVal)} يوم\n` +
+             `⏰ إجمالي الساعات: ${formatNumber(totalDaysVal * 24)} ساعة\n` +
+             `❤️ ضربات قلبي: ${formatNumber(Math.round(totalDaysVal * 24 * 60 * 70))}\n` +
+             `🫁 مرات التنفس: ${formatNumber(Math.round(totalDaysVal * 24 * 60 * 16))}\n\n` +
+             `جرّب الحاسبة بنفسك! 🚀`;
+    }
+
+    function copyResult(years, months, days, totalDaysVal) {
+      const text = buildShareText(years, months, days, totalDaysVal);
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('copy-toast');
+        if (!toast) return;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        const toast = document.getElementById('copy-toast');
+        if (toast) {
+          toast.classList.add('show');
+          setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+      });
+    }
+
+    function shareWhatsApp(years, months, days, totalDaysVal) {
+      const text = buildShareText(years, months, days, totalDaysVal);
+      const url  = 'https://wa.me/?text=' + encodeURIComponent(text);
+      window.open(url, '_blank');
+    }
+
+    function resetForm() {
+      document.getElementById('birthdate').value = '';
+      clearError();
+      const resultsEl = document.getElementById('results');
+      resultsEl.classList.add('hidden');
+      resultsEl.innerHTML = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    (function setMaxDate() {
+      const today = new Date();
+      const yyyy  = today.getFullYear();
+      const mm    = String(today.getMonth() + 1).padStart(2, '0');
+      const dd    = String(today.getDate()).padStart(2, '0');
+      document.getElementById('birthdate').setAttribute('max', `${yyyy}-${mm}-${dd}`);
+    })();
+
+    document.getElementById('birthdate').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('calcBtn').click();
+    });
+  </script>
+</body>
+</html>
